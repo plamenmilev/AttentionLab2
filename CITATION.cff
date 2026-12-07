@@ -1,0 +1,46 @@
+cff-version: 1.2.0
+title: AttentionLab2
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - given-names: Plamen Hristov
+    family-names: Milev
+    email: plamenmilev@gmail.com
+    affiliation: >-
+      University of National and World Economy, Department of Information
+      Technologies and Communications, Sofia, Bulgaria
+    orcid: 'https://orcid.org/0000-0002-4867-0586'
+repository-code: 'https://github.com/plamenmilev/AttentionLab2'
+abstract: >-
+  Second variant of the empirical part of the research on multimodal
+  modelling of the returns to cognitive encoding in the digital attention
+  economy. It asks the same questions as the first variant (AttentionLab,
+  frozen battery of 15 September 2026) and re-tests them with classical
+  statistical methods: Mann-Whitney U, Wilcoxon signed ranks, t-test,
+  Kruskal-Wallis, ANOVA, chi-square, curve estimation, multiple, stepwise and
+  hierarchical regression, trend modelling, seasonal decomposition, K-Means and
+  TF-IDF. The software is for analysis only: it does not collect data or
+  compute embeddings, and reads the prepared columns of the first variant from
+  a checksummed snapshot. Each of the twenty-five experiments is a separate
+  module, and every conclusion of the first variant receives a verdict in a
+  comparison table. Methods are chosen in advance and recorded with dates.
+  The corpus is not distributed; a synthetic input with the same structure
+  allows the code to be run without any data.
+keywords:
+  - attention economy
+  - multimodal analysis
+  - computational social science
+  - replication
+  - reproducible research
+license: MIT
+version: 0.1.0
+date-released: '2026-12-07'
+references:
+  - type: software
+    title: AttentionLab
+    authors:
+      - given-names: Plamen Hristov
+        family-names: Milev
+    repository-code: 'https://github.com/plamenmilev/AttentionLab'
+    commit: f5f07cd

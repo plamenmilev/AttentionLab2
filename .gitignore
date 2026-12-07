@@ -1,0 +1,7 @@
+# Данните и изходите не влизат в хранилището
+data/
+outputs/
+_to_delete/
+__pycache__/
+*.pyc
+.venv/

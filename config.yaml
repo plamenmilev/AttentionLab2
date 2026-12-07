@@ -1,0 +1,100 @@
+# AttentionLab2 – конфигурация на вариант 2 на емпиричната част.
+# Един файл за всички параметри. Числата на вариант 1 не се преизчисляват тук.
+
+variant_label: "Вариант 2"
+seed: 42                 # случайно начало (K-Means, бутстрап, извадки за проба)
+alpha: 0.05              # ниво на значимост
+multiple_comparisons: "benjamini-hochberg"   # както във вариант 1
+
+# --- Вариант 1 (само за четене) -------------------------------------------
+# Пътят може да се смени с променливата на средата ATTENTIONLAB_V1
+# или с параметъра --v1 на командите.
+v1:
+  root: 'W:\Projects\Claude\AttentionLab'
+  commit: "f5f07cd"                       # последен запис на хранилището на вариант 1
+  frozen_battery: "2026-09-15"            # замразена батерия (еталон)
+  reference_dir: 'outputs\дисертация'     # метрики.csv, провенанс.csv, платформена_хетерогенност.csv
+
+# --- Моментна снимка на входа ---------------------------------------------
+# key: кратко име, с което модулите искат файла; path: спрямо v1.root;
+# copy: false = файлът не се копира, а само се описва в манифеста (размер, SHA-256).
+snapshot:
+  dir: 'data\вход'
+  reference_copy_dir: 'data\еталон'
+  files:
+    - {key: frame,        path: 'data\processed\analysis_frame.parquet', copy: true}
+    - {key: matched,      path: 'data\interim\matched_pairs.parquet', copy: true}
+    - {key: dissonance,   path: 'data\interim\dissonance_pairs.parquet', copy: true}
+    - {key: topics_fb,    path: 'data\interim\теми_facebook_w48_t0.80.parquet', copy: true}
+    - {key: topics_yt,    path: 'data\interim\теми_youtube_w48_t0.80.parquet', copy: true}
+    - {key: areas,        path: 'data\interim\области_k20_paraphrase-multilingual-MiniLM-L12-v2_facebook+youtube.parquet', copy: true}
+    - {key: areas_labels, path: 'data\interim\области_k20_paraphrase-multilingual-MiniLM-L12-v2_facebook+youtube_етикети.csv', copy: true}
+    - {key: web,          path: 'data\interim\web.parquet', copy: true}
+    - {key: facebook,     path: 'data\interim\facebook.parquet', copy: true}
+    - {key: youtube,      path: 'data\interim\youtube.parquet', copy: true}
+    - {key: lemmas,       path: 'data\interim\речник_леми.parquet', copy: true}
+    # Кешът с векторите (3,5 GB) се чете само при нужда (напр. B2); по подразбиране
+    # не се копира, но влиза в манифеста с контролна сума на мястото си във вариант 1.
+    - {key: embeddings,   path: 'data\cache\embeddings.sqlite', copy: false}
+    # Месечните средни по страница, изнесени от Meta Content Library (вход на S9 във вариант 1).
+    - {key: f1_dynamics,  path: 'outputs\tables\F1_20260912-185406\динамика_по_медия_и_месец_без_1_клетки_под_30.csv', copy: true}
+  reference_files: ['метрики.csv', 'провенанс.csv', 'платформена_хетерогенност.csv', 'ограничения.md']
+
+# --- Изходи ----------------------------------------------------------------
+# Пълните пускания и пробите върху извадка отиват в различни папки и не се смесват.
+outputs:
+  full: 'outputs\вариант2'
+  sample: 'outputs\проба'
+
+# --- Решения за метода, записани ПРЕДИ изчисленията (задание, т. 12) --------
+# Там, където заданието допуска два познати метода, тук е избраният водещ.
+# Вторият се изчислява и показва до него, но оценката в сравнителната таблица
+# се прави по водещия.
+method_choices:
+  slopes_test:            # S10, E7: тест върху наклоните по оператор срещу нула
+    primary: "wilcoxon_signed_ranks"
+    secondary: "t_test_one_sample"
+    reason: "14 оператора; при толкова малко единици нормалността на наклоните не може да се провери надеждно."
+  by_operator_feature:    # S8: различия между операторите по признак
+    primary: "kruskal_wallis"
+    secondary: "anova_oneway"
+    reason: "Признаците са силно асиметрични; рангов тест не изисква нормалност."
+  stepwise:               # E1: критерии на SPSS по подразбиране
+    p_enter: 0.05
+    p_remove: 0.10
+    tolerance: 0.0001
+
+# --- TF-IDF (обикновен, без свеждане на размерността) -----------------------
+# Подготовката на текста е тази на вариант 1 (nlp.preprocess: стоп-думи, simplemma,
+# собствените имена не се лематизират). Векторизаторът следва B1 на вариант 1
+# (token_pattern \S+, малки букви), но без таван на речника и без праг за честота,
+# защото корпусът тук са само заглавията в двойките.
+tfidf:
+  ngram_range: [1, 1]
+  min_df: 1
+  sublinear_tf: false
+  norm: "l2"
+  # Праг за „потвърдена“ двойка – избран преди изчислението: същият като прага
+  # за близост по ембединги при свързването във вариант 1 (A2, min_similarity).
+  confirm_threshold: 0.60
+  sweep: [0.30, 0.40, 0.50, 0.60, 0.70, 0.80, 0.90]
+
+# --- Готовите вектори от вариант 1 (S4, S7) -----------------------------------
+# Вектори не се пресмятат наново; четат се от кеша на вариант 1 (входът „embeddings“).
+# Имената на моделите са от config.yaml на вариант 1 и влизат в ключа на кеша.
+# raw_dir е спрямо v1.root: оттам се чете само размерът на миниатюрите (той също е в ключа).
+vectors:
+  text_model: "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
+  text_dim: 384
+  clip_image_model: "sentence-transformers/clip-ViT-B-32"
+  clip_text_model: "sentence-transformers/clip-ViT-B-32-multilingual-v1"
+  clip_dim: 512
+  raw_dir: 'data\raw'
+
+# --- S4: параметрите на вариант 1 (пускане S4_20260915-121808) ----------------
+s4:
+  months_back: 3
+  window_hours: 24
+  similarity_threshold: 0.7
+  max_per_outlet: 40000
+  min_items_for_profile: 200
