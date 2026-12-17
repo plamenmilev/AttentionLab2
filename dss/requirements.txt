@@ -1,0 +1,6 @@
+# Прототипът използва отделна виртуална среда (dss\.venv), за да не променя
+# средата, в която са получени числата на AttentionLab2.
+-r ../requirements.txt
+sentence-transformers>=2.2
+Pillow>=10
+streamlit>=1.30
