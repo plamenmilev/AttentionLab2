@@ -50,7 +50,8 @@ def fig54(path):
     box(952, 490, 783, 133, "нетен индекс N по цялата\nправдоподобна област на λ", "have")
     arrow(354, 183, 392, 262); arrow(915, 183, 645, 266); arrow(915, 183, 1188, 266); arrow(1480, 183, 1442, 262)
     arrow(491, 405, 491, 484); arrow(1334, 405, 1334, 484); arrow(887, 556, 946, 556)
-    ax.text(76, 664, "налично в AttentionLab", ha="left", va="center", fontsize=13, color=GREY, style="italic")
+    # надписът започва вдясно от кафявата прекъсната стрелка (x = 74), за да не се застъпва с върха ѝ
+    ax.text(96, 664, "налично в AttentionLab", ha="left", va="center", fontsize=13, color=GREY, style="italic")
     box(396, 728, 1043, 115, "оценяване на единична, все още\nнепубликувана единица", "proto")
     arrow(495, 626, 598, 722); arrow(1331, 626, 1236, 722)
     box(100, 949, 783, 115, "изход: π и недостиг,\nс обявените допускания", "proto")
@@ -77,8 +78,11 @@ def fig55(path, p):
     fig = plt.figure(figsize=(W / 150, H / 150), dpi=150)
     ax = fig.add_axes([0.093, 0.115, 0.89, 0.84])
     ax.set_xlim(-0.26, 1.30); ax.set_ylim(0, 10)
-    for x in (0.0, 0.25, 0.5, 0.75, 1.0, 1.25):
+    # деленията на оста са на същите места като линиите на мрежата, иначе линиите се четат като 0.2, 0.4…
+    grid = (0.0, 0.25, 0.5, 0.75, 1.0, 1.25)
+    for x in grid:
         ax.axvline(x, color="#DADADA", lw=1.2, zorder=0)
+    ax.set_xticks(grid)
     for s in ("top", "right", "left"):
         ax.spines[s].set_visible(False)
     ax.spines["bottom"].set_color(GREY); ax.set_yticks([])
